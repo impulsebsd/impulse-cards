@@ -3522,15 +3522,15 @@ export class UiOverlay {
         flex-direction: column;
         gap: 9px;
         background:
-          linear-gradient(180deg, rgba(36, 48, 92, 0.88), rgba(12, 16, 36, 0.9));
-        border: 1px solid rgba(180, 200, 255, 0.28);
+          linear-gradient(180deg, rgba(32, 20, 58, 0.94), rgba(8, 4, 18, 0.94));
+        border: 1px solid rgba(228, 195, 106, 0.45);
         border-radius: 16px;
         padding: 10px;
         backdrop-filter: blur(12px);
         box-shadow:
           0 18px 40px rgba(0, 0, 0, 0.38),
           inset 0 1px 0 rgba(255, 255, 255, 0.18),
-          0 0 28px rgba(70, 140, 255, 0.12);
+          0 0 28px rgba(228, 195, 106, 0.16);
         pointer-events: auto;
       }
       .kc-rail.rail-flaming {
@@ -3544,7 +3544,7 @@ export class UiOverlay {
       /* Rail Shop Marquee (replaces Blind Header cleanly during SHOP phase) */
       .kc-rail-shop-marquee {
         background: #231920;
-        border: 3px solid #fe5f55;
+        border: 2px solid #e4c36a;
         border-radius: 10px;
         padding: 8px 8px 9px;
         text-align: center;
@@ -3576,14 +3576,14 @@ export class UiOverlay {
         box-shadow: 0 4px 0 #13181a;
       }
       .kc-blind-title-bar {
-        background: var(--blind-col, #2e659e);
+        background: linear-gradient(180deg, #3a2460, #140c2e);
         text-align: center;
         font-size: 21px;
         padding: 6px 8px;
-        color: #ffffff;
+        color: #f8e7b0;
         text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
-        border-bottom: 3px solid var(--kc-border);
-        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.24);
+        border-bottom: 2px solid #e4c36a;
+        box-shadow: inset 3px 0 0 var(--blind-col, #e4c36a);
       }
       .kc-blind-body {
         display: flex;
@@ -3607,7 +3607,7 @@ export class UiOverlay {
         align-items: center;
         gap: 6px;
         font-size: 26px;
-        color: #fe5f55;
+        color: #e4c36a;
         text-shadow: 0 2px 0 #0f1416;
         line-height: 1.1;
         margin: 2px 0;
@@ -3784,27 +3784,27 @@ export class UiOverlay {
       }
       .kc-hand-box.flaming .kc-chips-pill,
       .kc-port-hand-stage.flaming .kc-chips-pill {
-        border-color: #9bf3ff;
-        background: linear-gradient(180deg, #4ce6ff 0%, #00a8ff 50%, #0077e6 100%);
+        border-color: #f8e7b0;
+        background: linear-gradient(180deg, #fff6d4 0%, #e4c36a 50%, #a8843a 100%);
         box-shadow:
-          0 5px 0 #005b99,
-          0 0 calc(12px + var(--flame-power, 0.5) * 24px) rgba(0, 212, 255, 0.96),
+          0 5px 0 #5c4316,
+          0 0 calc(12px + var(--flame-power, 0.5) * 24px) rgba(228, 195, 106, 0.9),
           inset 0 2px 0 rgba(255, 255, 255, 0.65);
       }
       .kc-hand-box.flaming .kc-mult-pill,
       .kc-port-hand-stage.flaming .kc-mult-pill {
-        border-color: #ffe270;
-        background: linear-gradient(180deg, #ff9938 0%, #fe5f55 50%, #d92b24 100%);
+        border-color: #f7f1e4;
+        background: linear-gradient(180deg, #f7f1e4 0%, #c4b6ff 46%, #3a2a66 100%);
         box-shadow:
-          0 5px 0 #a82b24,
-          0 0 calc(12px + var(--flame-power, 0.5) * 24px) rgba(255, 138, 32, 0.96),
-          inset 0 2px 0 rgba(255, 248, 196, 0.65);
+          0 5px 0 #241844,
+          0 0 calc(12px + var(--flame-power, 0.5) * 24px) rgba(196, 182, 255, 0.75),
+          inset 0 2px 0 rgba(255, 248, 230, 0.65);
       }
       .kc-math-x {
         position: relative;
         z-index: 10;
         font-size: 26px;
-        color: #fe5f55;
+        color: #e4c36a;
         text-shadow: 0 3px 0 #141a1c;
         transition: transform 0.08s ease-out, color 0.14s ease-out;
       }
@@ -3968,7 +3968,7 @@ export class UiOverlay {
           inset 0 2px 0 rgba(255, 255, 255, 0.24);
       }
       .kc-btn-blue { background: linear-gradient(180deg, #f8e7b0 0%, #e4c36a 48%, #a8843a 100%); color: #1a1030; --btn-shadow: #5c4316; --btn-glow: rgba(228, 195, 106, 0.45); }
-      .kc-btn-red { background: linear-gradient(180deg, #f0d0d0 0%, #a85a5a 52%, #6e3038 100%); --btn-shadow: #3d181c; --btn-glow: rgba(180, 90, 90, 0.3); }
+      .kc-btn-red { background: linear-gradient(180deg, #4a3568 0%, #1c1230 55%, #0c0816 100%); color: #f7f1e4; --btn-shadow: #0a0612; --btn-glow: rgba(228, 195, 106, 0.28); }
       .kc-btn-amber { background: linear-gradient(180deg, #fff6d8 0%, #f0d48a 50%, #b8923e 100%); color: #1a1030; --btn-shadow: #6a5018; --btn-glow: rgba(240, 212, 138, 0.4); }
       .kc-btn-green { background: linear-gradient(180deg, #f7f1e4 0%, #d9c48a 48%, #8d7040 100%); color: #1a1030; --btn-shadow: #4a3818; --btn-glow: rgba(217, 196, 138, 0.35); }
       .kc-btn-purple { background: linear-gradient(180deg, #ece4ff 0%, #7a68b8 50%, #3a2a66 100%); --btn-shadow: #241844; --btn-glow: rgba(140, 120, 200, 0.35); }
@@ -4091,7 +4091,7 @@ export class UiOverlay {
       }
       .kc-price-tag.unaffordable {
         border-color: #fe5f55;
-        color: #fe5f55;
+        color: #e4c36a;
       }
 
       /* =================================================================== */

@@ -623,9 +623,17 @@ export class ScoreChoreographer {
     popupX = clampedPopup.x;
     popupY = clampedPopup.y;
 
+    // Gold sacred-geometry burst when a hand is announced, scored, or totaled
+    if (beat.kind === 'hand_announce' || beat.kind === 'hand_total' || beat.kind === 'card_score') {
+      const weight = beat.kind === 'hand_total' ? 1.7 : beat.kind === 'hand_announce' ? 1.25 : 0.85;
+      this.particles?.emitStarBurst(emitX, emitY, '#e4c36a', weight);
+      this.particles?.emitHoloSparkle(emitX, emitY, 'gold', weight);
+      this.triggerImpactFlash(beat.kind === 'card_score' ? 0.18 : 0.4, [0.95, 0.82, 0.4], beat.kind === 'hand_total' ? 6.2 : 3.4);
+    }
+
     // Emit crisp pixel particles, chromatic holo sparkles & impact flash / micro-shake
     if (beat.kind === 'impulse_overdrive') {
-      this.particles?.emitStarBurst(emitX, emitY, '#7af6ff', 1.85);
+      this.particles?.emitStarBurst(emitX, emitY, '#f8e7b0', 1.85);
       this.particles?.emitHoloSparkle(emitX, emitY, 'e_holo', 1.75);
       this.particles?.emitMultBurst(emitX, emitY, true, 1.9);
       this.triggerImpactFlash(0.58, [0.35, 0.92, 1.0], 7.2);

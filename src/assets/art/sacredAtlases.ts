@@ -189,10 +189,10 @@ function ivoryFace(ctx: G, w: number, h: number, wash = IVORY): void {
   ctx.fillStyle = shine;
   ctx.fill();
   ctx.save();
-  ctx.globalAlpha = 0.16;
+  ctx.globalAlpha = 0.42;
   ctx.strokeStyle = GOLD_DEEP;
-  ctx.lineWidth = Math.max(1, w * 0.008);
-  flowerOfLife(ctx, w / 2, h / 2, w * 0.13, 1);
+  ctx.lineWidth = Math.max(1.25, w * 0.012);
+  flowerOfLife(ctx, w / 2, h / 2, w * 0.16, 2);
   ctx.restore();
   ctx.strokeStyle = GOLD;
   ctx.fillStyle = GOLD;
@@ -216,8 +216,8 @@ function indigoBack(ctx: G, w: number, h: number, variant: number): void {
   ctx.restore();
   ctx.strokeStyle = GOLD_BRIGHT;
   ctx.fillStyle = GOLD_BRIGHT;
-  ctx.lineWidth = Math.max(1, w * 0.01);
-  sriYantra(ctx, w / 2, h * 0.5, Math.min(w, h) * (0.26 + (variant % 5) * 0.012), (variant % 7) * 0.04);
+  ctx.lineWidth = Math.max(1.5, w * 0.016);
+  sriYantra(ctx, w / 2, h * 0.5, Math.min(w, h) * 0.4, (variant % 7) * 0.03);
   ctx.strokeStyle = GOLD;
   ctx.fillStyle = GOLD;
   goldFrame(ctx, w, h);
@@ -233,6 +233,11 @@ function suitColor(suit: Suit, highContrast: boolean): string {
 function drawSuit(ctx: G, suit: Suit, x: number, y: number, s: number, fill: string): void {
   ctx.save();
   ctx.translate(x, y);
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = Math.max(1, s * 0.08);
+  ctx.beginPath();
+  ctx.arc(0, 0, s * 0.72, 0, Math.PI * 2);
+  ctx.stroke();
   ctx.fillStyle = fill;
   ctx.strokeStyle = fill;
   ctx.lineJoin = 'round';
@@ -266,6 +271,48 @@ function drawSuit(ctx: G, suit: Suit, x: number, y: number, s: number, fill: str
   }
   ctx.closePath();
   ctx.fill();
+  ctx.restore();
+}
+
+function drawArcaneFigure(ctx: G, w: number, h: number, rank: Rank, suit: Suit, col: string, label: string): void {
+  const cx = w / 2;
+  const cy = h * 0.54;
+  ctx.save();
+  ctx.strokeStyle = GOLD;
+  ctx.fillStyle = col;
+  ctx.lineWidth = Math.max(1.25, w * 0.014);
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.arc(cx, cy - h * 0.14, w * 0.2, 0, Math.PI * 2);
+  ctx.stroke();
+  flowerOfLife(ctx, cx, cy - h * 0.14, w * 0.07, 1);
+  ctx.beginPath();
+  ctx.arc(cx, cy - h * 0.05, w * 0.075, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx - w * 0.24, cy + h * 0.24);
+  ctx.lineTo(cx + w * 0.24, cy + h * 0.24);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = GOLD_BRIGHT;
+  ctx.stroke();
+  const points = rank === 'Jack' ? 3 : rank === 'Queen' ? 5 : 7;
+  ctx.beginPath();
+  for (let i = 0; i < points; i++) {
+    const a = -Math.PI / 2 + (i / points) * Math.PI;
+    const px = cx + Math.cos(a) * w * 0.16;
+    const py = cy - h * 0.16 + Math.sin(a) * w * 0.08;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  drawSuit(ctx, suit, cx, cy + h * 0.08, h * 0.045, GOLD_BRIGHT);
+  ctx.fillStyle = INK;
+  ctx.font = `700 ${Math.round(h * 0.07)}px Palatino, Georgia, serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, cx, cy + h * 0.2);
   ctx.restore();
 }
 
@@ -386,21 +433,17 @@ function drawPlayingCard(ctx: G, w: number, h: number, rank: Rank, suit: Suit, h
   }
 
   if (rank === 'Jack' || rank === 'Queen' || rank === 'King') {
-    ctx.save();
-    ctx.strokeStyle = col;
-    ctx.fillStyle = col;
-    ctx.globalAlpha = 0.9;
-    ctx.lineWidth = Math.max(1, w * 0.01);
-    sriYantra(ctx, w / 2, h * 0.52, Math.min(w, h) * 0.28, 0);
-    ctx.globalAlpha = 1;
-    ctx.font = `600 ${Math.round(h * 0.16)}px Palatino, Georgia, serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, w / 2, h * 0.52);
-    drawSuit(ctx, suit, w / 2, h * 0.7, h * 0.06, col);
-    ctx.restore();
+    drawArcaneFigure(ctx, w, h, rank, suit, col, label);
     return;
   }
+
+  ctx.save();
+  ctx.strokeStyle = GOLD_DEEP;
+  ctx.globalAlpha = 0.8;
+  ctx.lineWidth = Math.max(1, w * 0.012);
+  flowerOfLife(ctx, w * 0.8, h * 0.22, w * 0.07, 1);
+  flowerOfLife(ctx, w * 0.2, h * 0.78, w * 0.07, 1);
+  ctx.restore();
 
   const pips = PIP_LAYOUT[rank] ?? [];
   for (const [px, py, inv] of pips) {
