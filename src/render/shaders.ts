@@ -179,42 +179,79 @@ float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+float triEdge(vec2 p, vec2 a, vec2 b, vec2 c) {
+  vec2 e0 = b - a;
+  vec2 e1 = c - b;
+  vec2 e2 = a - c;
+  float d0 = abs((p.x - a.x) * e0.y - (p.y - a.y) * e0.x) / max(0.001, length(e0));
+  float d1 = abs((p.x - b.x) * e1.y - (p.y - b.y) * e1.x) / max(0.001, length(e1));
+  float d2 = abs((p.x - c.x) * e2.y - (p.y - c.y) * e2.x) / max(0.001, length(e2));
+  vec2 v0 = p - a;
+  vec2 v1 = p - b;
+  vec2 v2 = p - c;
+  float c0 = e0.x * v0.y - e0.y * v0.x;
+  float c1 = e1.x * v1.y - e1.y * v1.x;
+  float c2 = e2.x * v2.y - e2.y * v2.x;
+  bool inside = (c0 >= 0.0 && c1 >= 0.0 && c2 >= 0.0) || (c0 <= 0.0 && c1 <= 0.0 && c2 <= 0.0);
+  if (!inside) return 1.0;
+  return min(d0, min(d1, d2));
+}
+
 void main() {
   vec2 screen = vec2(v_uv.x, 1.0 - v_uv.y);
   float aspect = u_resolution.x / max(1.0, u_resolution.y);
   vec2 p = (screen - 0.5) * vec2(aspect, 1.0);
-  float spin = u_spinTime * 0.04 * (0.4 + u_spinAmount) + u_time * 0.05;
-  float c = cos(spin);
-  float s = sin(spin);
-  vec2 rp = mat2(c, s, -s, c) * p;
 
-  vec3 col = mix(INDIGO_DEEP, INDIGO, 0.65 + 0.35 * smoothstep(1.1, 0.1, length(p)));
-  float felt = smoothstep(0.9, 0.2, length(p * vec2(1.15, 0.85)));
-  col = mix(col, vec3(0.09, 0.05, 0.16), felt * 0.45);
+  vec3 col = mix(vec3(0.015, 0.008, 0.04), vec3(0.07, 0.035, 0.14), smoothstep(1.15, 0.05, length(p)));
 
-  float fol = flower(rp * 1.15, 0.18);
-  col += GOLD * smoothstep(0.014, 0.0, fol) * (0.22 + 0.08 * u_contrast * 0.15);
-  float folB = flower(rp * 0.62 + vec2(0.15, -0.05), 0.18);
-  col += IVORY * smoothstep(0.012, 0.0, folB) * 0.08;
+  // Flower of Life lattice across the felt
+  vec2 lattice = p / 0.36;
+  vec2 f = fract(lattice) - 0.5;
+  float fol = flower(f, 0.28);
+  col += GOLD * smoothstep(0.018, 0.0, fol) * 0.62;
+  col += IVORY * smoothstep(0.008, 0.0, fol) * 0.18;
 
-  float ringR = 0.55 + 0.02 * sin(u_time * 0.6);
-  float ring = smoothstep(0.006, 0.0, abs(length(p) - ringR));
-  col += GOLD * ring * 0.35;
+  // Slowly rotating gold-leaf Sri Yantra
+  float spin = u_time * 0.08 + u_spinTime * 0.02;
+  float cs = cos(spin);
+  float sn = sin(spin);
+  vec2 rp = mat2(cs, sn, -sn, cs) * p;
+  float yantra = 1.0;
+  yantra = min(yantra, triEdge(rp, vec2(0.0, -0.46), vec2(-0.40, 0.30), vec2(0.40, 0.30)));
+  yantra = min(yantra, triEdge(rp, vec2(0.0, 0.46), vec2(-0.40, -0.28), vec2(0.40, -0.28)));
+  yantra = min(yantra, triEdge(rp, vec2(0.0, -0.26), vec2(-0.22, 0.16), vec2(0.22, 0.16)));
+  yantra = min(yantra, triEdge(rp, vec2(0.0, 0.24), vec2(-0.18, -0.12), vec2(0.18, -0.12)));
+  col += mix(GOLD, IVORY, 0.35) * smoothstep(0.012, 0.0, yantra);
 
-  vec2 cell = floor(gl_FragCoord.xy / 9.0);
-  float n = hash(cell);
-  float tw = 0.55 + 0.45 * sin(u_time * (1.2 + n * 2.0) + n * 40.0);
-  col += IVORY * step(0.992, n) * tw * 0.45;
+  float bindu = smoothstep(0.035, 0.0, length(rp));
+  col += IVORY * bindu * 0.85;
 
-  if (u_flameHeat > 0.01) {
-    float lift = smoothstep(0.7, 0.05, v_uv.x) * u_flameHeat;
-    col += mix(GOLD, vec3(1.0, 0.86, 0.55), 0.4) * lift * 0.22;
+  col += GOLD * smoothstep(0.007, 0.0, abs(length(p) - 0.50)) * 0.9;
+  col += GOLD * smoothstep(0.005, 0.0, abs(length(p) - 0.70)) * 0.45;
+  col += IVORY * smoothstep(0.004, 0.0, abs(length(p) - 0.58)) * 0.25;
+
+  // Eight lotus petals around the mandala
+  for (int i = 0; i < 8; i++) {
+    float a = float(i) * 0.785398 + spin * 0.5;
+    vec2 petal = vec2(cos(a), sin(a)) * 0.58;
+    float pd = length(p - petal);
+    col += GOLD * smoothstep(0.07, 0.02, pd) * 0.22;
   }
 
-  vec2 vigUv = v_uv * 2.0 - 1.0;
-  col *= mix(0.62, 1.0, smoothstep(1.35, 0.2, length(vigUv)));
-  col = mix(col, u_colour1.rgb, 0.05);
-  col = mix(col, u_colour2.rgb, 0.03);
+  vec2 starCell = floor(gl_FragCoord.xy / 11.0);
+  float n = hash(starCell);
+  float tw = 0.5 + 0.5 * sin(u_time * (1.1 + n) + n * 30.0);
+  col += IVORY * step(0.994, n) * tw * 0.4;
+
+  if (u_flameHeat > 0.01) {
+    float lift = smoothstep(0.75, 0.0, v_uv.x) * u_flameHeat;
+    col += GOLD * lift * 0.28;
+  }
+
+  float vig = smoothstep(1.25, 0.28, length(p));
+  col *= mix(0.42, 1.0, vig);
+  float contrastLift = clamp(u_contrast * 0.02 + u_spinAmount * 0.02, 0.0, 0.08);
+  col += GOLD * contrastLift * (1.0 - vig);
   fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
