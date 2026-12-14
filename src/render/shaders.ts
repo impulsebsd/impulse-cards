@@ -119,22 +119,8 @@ void main() {
 
   vec3 col = mix(INDIGO_DEEP, INDIGO, smoothstep(0.95, 0.15, length(p)));
   float centerGlow = smoothstep(0.55, 0.0, length(p));
-  col += IVORY * centerGlow * 0.08;
-
-  float fol = flower(p, 0.16);
-  col += GOLD * smoothstep(0.012, 0.0, fol) * 0.55;
-  float fol2 = flower(p * 0.72, 0.16);
-  col += GOLD * smoothstep(0.01, 0.0, fol2) * 0.28;
-
-  vec2 rp = mat2(cos(t), sin(t), -sin(t), cos(t)) * p;
-  float yantra = 1.0;
-  yantra = min(yantra, triEdge(rp, vec2(0.0, -0.34), vec2(-0.3, 0.22), vec2(0.3, 0.22)));
-  yantra = min(yantra, triEdge(rp, vec2(0.0, 0.34), vec2(-0.3, -0.2), vec2(0.3, -0.2)));
-  yantra = min(yantra, triEdge(rp, vec2(0.0, -0.2), vec2(-0.16, 0.12), vec2(0.16, 0.12)));
-  col += mix(GOLD, IVORY, 0.35) * smoothstep(0.012, 0.0, yantra);
-
-  col += GOLD * ring(p, 0.42 + 0.01 * sin(u_time * 0.7), 0.004) * 0.65;
-  col += IVORY * ring(p, 0.48, 0.002) * 0.35;
+  col += IVORY * centerGlow * 0.06;
+  col += GOLD * ring(p, 0.22, 0.01) * 0.12 * (0.85 + 0.15 * sin(t));
 
   float vig = smoothstep(1.15, 0.25, length(p));
   col *= mix(0.55, 1.0, vig);
@@ -202,46 +188,15 @@ void main() {
   float aspect = u_resolution.x / max(1.0, u_resolution.y);
   vec2 p = (screen - 0.5) * vec2(aspect, 1.0);
 
-  vec3 col = mix(vec3(0.015, 0.008, 0.04), vec3(0.07, 0.035, 0.14), smoothstep(1.15, 0.05, length(p)));
+  vec3 col = mix(vec3(0.02, 0.012, 0.05), vec3(0.055, 0.03, 0.11), smoothstep(1.2, 0.2, length(p)));
 
-  // Flower of Life lattice across the felt
-  vec2 lattice = p / 0.36;
-  vec2 f = fract(lattice) - 0.5;
-  float fol = flower(f, 0.28);
-  col += GOLD * smoothstep(0.018, 0.0, fol) * 0.62;
-  col += IVORY * smoothstep(0.008, 0.0, fol) * 0.18;
-
-  // Slowly rotating gold-leaf Sri Yantra
-  float spin = u_time * 0.08 + u_spinTime * 0.02;
+  // One faint centered motif. The rest of the felt stays empty.
+  float spin = u_time * 0.05 + u_spinTime * 0.01;
   float cs = cos(spin);
   float sn = sin(spin);
   vec2 rp = mat2(cs, sn, -sn, cs) * p;
-  float yantra = 1.0;
-  yantra = min(yantra, triEdge(rp, vec2(0.0, -0.46), vec2(-0.40, 0.30), vec2(0.40, 0.30)));
-  yantra = min(yantra, triEdge(rp, vec2(0.0, 0.46), vec2(-0.40, -0.28), vec2(0.40, -0.28)));
-  yantra = min(yantra, triEdge(rp, vec2(0.0, -0.26), vec2(-0.22, 0.16), vec2(0.22, 0.16)));
-  yantra = min(yantra, triEdge(rp, vec2(0.0, 0.24), vec2(-0.18, -0.12), vec2(0.18, -0.12)));
-  col += mix(GOLD, IVORY, 0.35) * smoothstep(0.012, 0.0, yantra);
-
-  float bindu = smoothstep(0.035, 0.0, length(rp));
-  col += IVORY * bindu * 0.85;
-
-  col += GOLD * smoothstep(0.007, 0.0, abs(length(p) - 0.50)) * 0.9;
-  col += GOLD * smoothstep(0.005, 0.0, abs(length(p) - 0.70)) * 0.45;
-  col += IVORY * smoothstep(0.004, 0.0, abs(length(p) - 0.58)) * 0.25;
-
-  // Eight lotus petals around the mandala
-  for (int i = 0; i < 8; i++) {
-    float a = float(i) * 0.785398 + spin * 0.5;
-    vec2 petal = vec2(cos(a), sin(a)) * 0.58;
-    float pd = length(p - petal);
-    col += GOLD * smoothstep(0.07, 0.02, pd) * 0.22;
-  }
-
-  vec2 starCell = floor(gl_FragCoord.xy / 11.0);
-  float n = hash(starCell);
-  float tw = 0.5 + 0.5 * sin(u_time * (1.1 + n) + n * 30.0);
-  col += IVORY * step(0.994, n) * tw * 0.4;
+  float motif = triEdge(rp, vec2(0.0, -0.22), vec2(-0.19, 0.14), vec2(0.19, 0.14));
+  col += GOLD * smoothstep(0.012, 0.0, motif) * 0.22;
 
   if (u_flameHeat > 0.01) {
     float lift = smoothstep(0.75, 0.0, v_uv.x) * u_flameHeat;
