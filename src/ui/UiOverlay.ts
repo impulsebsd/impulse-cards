@@ -1678,17 +1678,6 @@ export class UiOverlay {
         </div>
 
         <div class="kc-logo-stage" aria-label="Impulse Cards">
-          <div class="kc-yantra" aria-hidden="true">
-            <svg viewBox="-100 -100 200 200">
-              <circle cx="0" cy="0" r="78" fill="none" stroke="currentColor" stroke-width="1.2"/>
-              <circle cx="0" cy="0" r="64" fill="none" stroke="currentColor" stroke-width="0.6" opacity="0.7"/>
-              <polygon points="0,-58 50,36 -50,36" fill="none" stroke="currentColor" stroke-width="1.1"/>
-              <polygon points="0,58 50,-32 -50,-32" fill="none" stroke="currentColor" stroke-width="1.1"/>
-              <polygon points="0,-34 28,18 -28,18" fill="none" stroke="currentColor" stroke-width="0.8"/>
-              <polygon points="0,32 24,-14 -24,-14" fill="none" stroke="currentColor" stroke-width="0.8"/>
-              <circle cx="0" cy="0" r="3.2" fill="currentColor"/>
-            </svg>
-          </div>
           <div class="kc-dyna-logo ${isPortrait ? 'stacked' : ''}">
             <span class="kc-logo-word">${logoK}</span>
             ${isPortrait ? '' : '<span class="kc-logo-gap"></span>'}

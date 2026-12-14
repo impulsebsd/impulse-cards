@@ -78,67 +78,6 @@ function circlePath(ctx: G, x: number, y: number, r: number): void {
   ctx.arc(x, y, r, 0, Math.PI * 2);
 }
 
-function flowerOfLife(ctx: G, cx: number, cy: number, r: number, rings: number): void {
-  ctx.beginPath();
-  circlePath(ctx, cx, cy, r);
-  for (let i = 0; i < 6; i++) {
-    const a = (i * Math.PI) / 3;
-    circlePath(ctx, cx + Math.cos(a) * r, cy + Math.sin(a) * r, r);
-  }
-  if (rings > 1) {
-    const d = r * Math.sqrt(3);
-    for (let i = 0; i < 6; i++) {
-      const a = (i * Math.PI) / 3 + Math.PI / 6;
-      circlePath(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d, r);
-    }
-    for (let i = 0; i < 6; i++) {
-      const a = (i * Math.PI) / 3;
-      circlePath(ctx, cx + Math.cos(a) * r * 2, cy + Math.sin(a) * r * 2, r);
-    }
-  }
-  ctx.stroke();
-}
-
-function strokeTri(ctx: G, a: [number, number], b: [number, number], c: [number, number]): void {
-  ctx.beginPath();
-  ctx.moveTo(a[0], a[1]);
-  ctx.lineTo(b[0], b[1]);
-  ctx.lineTo(c[0], c[1]);
-  ctx.closePath();
-  ctx.stroke();
-}
-
-/** Interlocking triangles, lotus petals, bindu, and a gated square. */
-function sriYantra(ctx: G, cx: number, cy: number, s: number, spin = 0): void {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(spin);
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  const lw = Math.max(1, s * 0.018);
-  ctx.lineWidth = lw;
-  ctx.strokeRect(-s, -s * 0.92, s * 2, s * 1.84);
-  ctx.beginPath();
-  ctx.arc(0, 0, s * 0.86, 0, Math.PI * 2);
-  ctx.stroke();
-  for (let i = 0; i < 8; i++) {
-    ctx.save();
-    ctx.rotate((i * Math.PI) / 4);
-    ctx.beginPath();
-    ctx.ellipse(0, -s * 0.62, s * 0.11, s * 0.2, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-  strokeTri(ctx, [0, -s * 0.58], [-s * 0.5, s * 0.4], [s * 0.5, s * 0.4]);
-  strokeTri(ctx, [0, s * 0.58], [-s * 0.5, -s * 0.34], [s * 0.5, -s * 0.34]);
-  strokeTri(ctx, [0, -s * 0.36], [-s * 0.3, s * 0.22], [s * 0.3, s * 0.22]);
-  strokeTri(ctx, [0, s * 0.32], [-s * 0.26, -s * 0.16], [s * 0.26, -s * 0.16]);
-  ctx.beginPath();
-  ctx.arc(0, 0, Math.max(1.5, s * 0.035), 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
 function goldFrame(ctx: G, w: number, h: number, inset = 0): void {
   const m = Math.max(4, Math.round(Math.min(w, h) * 0.045)) + inset;
   const r = Math.min(w, h) * 0.06;
@@ -150,28 +89,6 @@ function goldFrame(ctx: G, w: number, h: number, inset = 0): void {
   ctx.strokeStyle = GOLD_BRIGHT;
   roundRect(ctx, m + ctx.lineWidth * 2, m + ctx.lineWidth * 2, w - (m + ctx.lineWidth * 2) * 2, h - (m + ctx.lineWidth * 2) * 2, r * 0.8);
   ctx.stroke();
-}
-
-function cornerKnots(ctx: G, w: number, h: number): void {
-  const s = Math.min(w, h) * 0.07;
-  const m = s * 1.15;
-  ctx.strokeStyle = GOLD;
-  ctx.lineWidth = Math.max(1, s * 0.12);
-  const spots: Array<[number, number, number]> = [
-    [m, m, 0],
-    [w - m, m, Math.PI / 2],
-    [w - m, h - m, Math.PI],
-    [m, h - m, -Math.PI / 2],
-  ];
-  for (const [x, y, rot] of spots) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.beginPath();
-    ctx.arc(0, 0, s * 0.45, 0, Math.PI * 1.5);
-    ctx.stroke();
-    ctx.restore();
-  }
 }
 
 function ivoryFace(ctx: G, w: number, h: number, wash = IVORY): void {
@@ -188,16 +105,9 @@ function ivoryFace(ctx: G, w: number, h: number, wash = IVORY): void {
   shine.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = shine;
   ctx.fill();
-  ctx.save();
-  ctx.globalAlpha = 0.42;
-  ctx.strokeStyle = GOLD_DEEP;
-  ctx.lineWidth = Math.max(1.25, w * 0.012);
-  flowerOfLife(ctx, w / 2, h / 2, w * 0.16, 2);
-  ctx.restore();
   ctx.strokeStyle = GOLD;
   ctx.fillStyle = GOLD;
   goldFrame(ctx, w, h);
-  cornerKnots(ctx, w, h);
 }
 
 function indigoBack(ctx: G, w: number, h: number, variant: number): void {
@@ -208,20 +118,21 @@ function indigoBack(ctx: G, w: number, h: number, variant: number): void {
   roundRect(ctx, w * 0.02, h * 0.015, w * 0.96, h * 0.97, Math.min(w, h) * 0.07);
   ctx.fillStyle = g;
   ctx.fill();
-  ctx.save();
-  ctx.globalAlpha = 0.28 + (variant % 3) * 0.04;
-  ctx.strokeStyle = GOLD;
-  ctx.lineWidth = Math.max(1, w * 0.007);
-  flowerOfLife(ctx, w / 2, h / 2, w * (0.11 + (variant % 4) * 0.008), variant % 2 === 0 ? 2 : 1);
-  ctx.restore();
   ctx.strokeStyle = GOLD_BRIGHT;
-  ctx.fillStyle = GOLD_BRIGHT;
-  ctx.lineWidth = Math.max(1.5, w * 0.016);
-  sriYantra(ctx, w / 2, h * 0.5, Math.min(w, h) * 0.4, (variant % 7) * 0.03);
+  ctx.lineWidth = Math.max(1.5, w * 0.012);
+  const emblem = Math.min(w, h) * 0.16;
+  ctx.beginPath();
+  ctx.arc(w / 2, h * 0.48, emblem, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(w / 2, h * 0.48 - emblem * 0.62);
+  ctx.lineTo(w / 2 + emblem * 0.55, h * 0.48 + emblem * 0.4);
+  ctx.lineTo(w / 2 - emblem * 0.55, h * 0.48 + emblem * 0.4);
+  ctx.closePath();
+  ctx.stroke();
   ctx.strokeStyle = GOLD;
-  ctx.fillStyle = GOLD;
   goldFrame(ctx, w, h);
-  cornerKnots(ctx, w, h);
+  void variant;
 }
 
 function suitColor(suit: Suit, highContrast: boolean): string {
@@ -233,11 +144,6 @@ function suitColor(suit: Suit, highContrast: boolean): string {
 function drawSuit(ctx: G, suit: Suit, x: number, y: number, s: number, fill: string): void {
   ctx.save();
   ctx.translate(x, y);
-  ctx.strokeStyle = GOLD;
-  ctx.lineWidth = Math.max(1, s * 0.08);
-  ctx.beginPath();
-  ctx.arc(0, 0, s * 0.72, 0, Math.PI * 2);
-  ctx.stroke();
   ctx.fillStyle = fill;
   ctx.strokeStyle = fill;
   ctx.lineJoin = 'round';
@@ -283,9 +189,8 @@ function drawArcaneFigure(ctx: G, w: number, h: number, rank: Rank, suit: Suit, 
   ctx.lineWidth = Math.max(1.25, w * 0.014);
   ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.arc(cx, cy - h * 0.14, w * 0.2, 0, Math.PI * 2);
+  ctx.arc(cx, cy - h * 0.14, w * 0.16, 0, Math.PI * 2);
   ctx.stroke();
-  flowerOfLife(ctx, cx, cy - h * 0.14, w * 0.07, 1);
   ctx.beginPath();
   ctx.arc(cx, cy - h * 0.05, w * 0.075, 0, Math.PI * 2);
   ctx.fill();
@@ -296,16 +201,6 @@ function drawArcaneFigure(ctx: G, w: number, h: number, rank: Rank, suit: Suit, 
   ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = GOLD_BRIGHT;
-  ctx.stroke();
-  const points = rank === 'Jack' ? 3 : rank === 'Queen' ? 5 : 7;
-  ctx.beginPath();
-  for (let i = 0; i < points; i++) {
-    const a = -Math.PI / 2 + (i / points) * Math.PI;
-    const px = cx + Math.cos(a) * w * 0.16;
-    const py = cy - h * 0.16 + Math.sin(a) * w * 0.08;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
   ctx.stroke();
   drawSuit(ctx, suit, cx, cy + h * 0.08, h * 0.045, GOLD_BRIGHT);
   ctx.fillStyle = INK;
@@ -422,12 +317,6 @@ function drawPlayingCard(ctx: G, w: number, h: number, rank: Rank, suit: Suit, h
   drawSuit(ctx, suit, w * 0.84, h * 0.78, h * 0.055, col);
 
   if (rank === 'Ace') {
-    ctx.save();
-    ctx.globalAlpha = 0.35;
-    ctx.strokeStyle = col;
-    ctx.lineWidth = Math.max(1, w * 0.008);
-    flowerOfLife(ctx, w / 2, h / 2, w * 0.16, 1);
-    ctx.restore();
     drawSuit(ctx, suit, w / 2, h / 2, h * 0.22, col);
     return;
   }
@@ -436,14 +325,6 @@ function drawPlayingCard(ctx: G, w: number, h: number, rank: Rank, suit: Suit, h
     drawArcaneFigure(ctx, w, h, rank, suit, col, label);
     return;
   }
-
-  ctx.save();
-  ctx.strokeStyle = GOLD_DEEP;
-  ctx.globalAlpha = 0.8;
-  ctx.lineWidth = Math.max(1, w * 0.012);
-  flowerOfLife(ctx, w * 0.8, h * 0.22, w * 0.07, 1);
-  flowerOfLife(ctx, w * 0.2, h * 0.78, w * 0.07, 1);
-  ctx.restore();
 
   const pips = PIP_LAYOUT[rank] ?? [];
   for (const [px, py, inv] of pips) {
@@ -468,9 +349,13 @@ function sealEmblem(ctx: G, w: number, h: number, fill: string, ring: string): v
   ctx.fill();
   ctx.stroke();
   ctx.strokeStyle = ring === GOLD_BRIGHT ? INDIGO : GOLD_BRIGHT;
-  ctx.fillStyle = ring === GOLD_BRIGHT ? INDIGO : GOLD_BRIGHT;
   ctx.lineWidth = Math.max(1, r * 0.08);
-  sriYantra(ctx, cx, cy, r * 0.62, 0);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r * 0.4);
+  ctx.lineTo(cx + r * 0.36, cy + r * 0.28);
+  ctx.lineTo(cx - r * 0.36, cy + r * 0.28);
+  ctx.closePath();
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -505,23 +390,10 @@ function drawCentersCell(ctx: G, w: number, h: number, col: number, row: number)
   }
   if (key === '5,0') {
     ivoryFace(ctx, w, h, '#d9d3c8');
-    ctx.save();
-    ctx.globalAlpha = 0.55;
-    ctx.strokeStyle = INDIGO_MID;
-    ctx.fillStyle = INDIGO_MID;
-    ctx.lineWidth = Math.max(1, w * 0.01);
-    sriYantra(ctx, w / 2, h / 2, Math.min(w, h) * 0.22, 0.2);
-    ctx.restore();
     return;
   }
   if (key === '6,0') {
     ivoryFace(ctx, w, h, '#f3e2b0');
-    ctx.save();
-    ctx.strokeStyle = GOLD_DEEP;
-    ctx.fillStyle = GOLD_DEEP;
-    ctx.lineWidth = Math.max(1, w * 0.012);
-    sriYantra(ctx, w / 2, h / 2, Math.min(w, h) * 0.24, 0);
-    ctx.restore();
     return;
   }
   if (DECK_CELLS.has(key)) {
@@ -531,14 +403,6 @@ function drawCentersCell(ctx: G, w: number, h: number, col: number, row: number)
   if (row === 1) {
     const washes = ['#f4efe4', '#f6e4ea', '#efe8ff', '#f7f0d8', '#e7f2f4', '#e4e7ef', '#f3eee6'];
     ivoryFace(ctx, w, h, washes[col] ?? IVORY);
-    ctx.save();
-    ctx.globalAlpha = 0.55;
-    ctx.strokeStyle = GOLD_DEEP;
-    ctx.fillStyle = GOLD_DEEP;
-    ctx.lineWidth = Math.max(1, w * 0.008);
-    if (col % 2 === 0) flowerOfLife(ctx, w / 2, h * 0.55, w * 0.12, 1);
-    else sriYantra(ctx, w / 2, h * 0.55, Math.min(w, h) * 0.18, col * 0.1);
-    ctx.restore();
     return;
   }
   ivoryFace(ctx, w, h);
@@ -548,17 +412,7 @@ function arcaneCard(ctx: G, w: number, h: number, seed: number, kind: 'joker' | 
   const indigoField = kind === 'booster' || seed % 5 === 0;
   if (indigoField) indigoBack(ctx, w, h, seed);
   else ivoryFace(ctx, w, h, kind === 'voucher' ? '#f3ead4' : kind === 'tarot' ? '#f8f1e6' : IVORY);
-  ctx.save();
-  ctx.strokeStyle = indigoField ? GOLD_BRIGHT : GOLD_DEEP;
-  ctx.fillStyle = indigoField ? GOLD_BRIGHT : GOLD_DEEP;
-  ctx.lineWidth = Math.max(1, w * 0.012);
-  const spin = ((seed % 12) / 12) * 0.4;
-  const scale = 0.22 + (seed % 5) * 0.012;
-  sriYantra(ctx, w / 2, h * 0.48, Math.min(w, h) * scale, spin);
-  ctx.globalAlpha = 0.35;
-  ctx.lineWidth = Math.max(1, w * 0.006);
-  flowerOfLife(ctx, w / 2, h * 0.48, w * (0.1 + (seed % 3) * 0.015), seed % 2);
-  ctx.restore();
+  void seed;
   if (kind !== 'joker') {
     ctx.fillStyle = indigoField ? GOLD_BRIGHT : INK;
     ctx.font = `600 ${Math.round(h * 0.07)}px Palatino, Georgia, serif`;
@@ -584,13 +438,6 @@ function coin(ctx: G, w: number, h: number, seed: number, label?: string): void 
   ctx.lineWidth = Math.max(1, r * 0.08);
   ctx.strokeStyle = INDIGO;
   ctx.stroke();
-  ctx.save();
-  ctx.strokeStyle = INDIGO;
-  ctx.fillStyle = INDIGO;
-  ctx.lineWidth = Math.max(1, r * 0.06);
-  if (seed % 2 === 0) sriYantra(ctx, cx, cy, r * 0.62, seed * 0.02);
-  else flowerOfLife(ctx, cx, cy, r * 0.22, 1);
-  ctx.restore();
   if (label) {
     ctx.fillStyle = INDIGO_DEEP;
     ctx.font = `700 ${Math.round(r * 0.45)}px Palatino, Georgia, serif`;
@@ -634,10 +481,10 @@ function buildOne(key: AtlasKey): HTMLCanvasElement {
         ctx.globalAlpha = 0.92;
         ctx.strokeStyle = GOLD_BRIGHT;
         ctx.fillStyle = GOLD_BRIGHT;
-        ctx.shadowColor = 'rgba(248, 231, 176, 0.85)';
-        ctx.shadowBlur = Math.min(w, h) * 0.08;
         ctx.lineWidth = Math.max(1, w * 0.012);
-        sriYantra(ctx, w / 2, h * 0.48, Math.min(w, h) * 0.28, col * 0.15);
+        ctx.beginPath();
+        ctx.arc(w / 2, h * 0.48, Math.min(w, h) * 0.12, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.restore();
         return;
       }
@@ -705,12 +552,6 @@ function buildOne(key: AtlasKey): HTMLCanvasElement {
       ctx.strokeStyle = GOLD;
       ctx.lineWidth = 3 + col;
       ctx.stroke();
-      ctx.save();
-      ctx.globalAlpha = 0.35 + col * 0.12;
-      ctx.strokeStyle = GOLD_BRIGHT;
-      ctx.lineWidth = 1.5;
-      flowerOfLife(ctx, w * 0.18, h / 2, h * 0.18, 1);
-      ctx.restore();
       ctx.fillStyle = GOLD_BRIGHT;
       ctx.font = `700 ${Math.round(h * 0.42)}px Palatino, Georgia, serif`;
       ctx.textAlign = 'center';
@@ -725,17 +566,19 @@ function buildOne(key: AtlasKey): HTMLCanvasElement {
         drawSuit(ctx, suits[col]!, w / 2, h / 2, h * 0.34, suitColor(suits[col]!, key === 'ui_2'));
         return;
       }
-      ctx.strokeStyle = GOLD;
       ctx.fillStyle = GOLD;
-      ctx.lineWidth = Math.max(1, w * 0.06);
-      sriYantra(ctx, w / 2, h / 2, Math.min(w, h) * 0.36, col);
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, Math.min(w, h) * 0.22, 0, Math.PI * 2);
+      ctx.fill();
     });
   }
   return forEachCell(key, (ctx, w, h, col, row) => {
-    ctx.strokeStyle = GOLD;
     ctx.fillStyle = GOLD;
-    ctx.lineWidth = Math.max(1, Math.min(w, h) * 0.04);
-    sriYantra(ctx, w / 2, h / 2, Math.min(w, h) * 0.34, col + row);
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, Math.min(w, h) * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+    void col;
+    void row;
   });
 }
 
